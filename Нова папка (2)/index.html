@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Хімія 9 клас — Тренажер</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        font-family: 'Open Sans', sans-serif;
+        background: linear-gradient(135deg, #09121b, #112230, #1a3644);
+        color: #e0f7fa;
+        padding: 20px;
+        min-height: 100vh;
+        position: relative;
+        overflow-x: hidden;
+    }
+
+    /* Анімований фон з колбочками */
+    .floating-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; pointer-events: none; }
+    .chem-icon {
+        position: absolute; bottom: -100px; font-size: 2rem;
+        opacity: 0.3; animation: floatUp 12s infinite linear;
+    }
+    .chem-icon:nth-child(1) { left: 10%; animation-duration: 15s; font-size: 2.5rem; }
+    .chem-icon:nth-child(2) { left: 25%; animation-duration: 12s; font-size: 1.5rem; animation-delay: 2s; }
+    .chem-icon:nth-child(3) { left: 45%; animation-duration: 18s; font-size: 3rem; animation-delay: 4s; }
+    .chem-icon:nth-child(4) { left: 65%; animation-duration: 14s; font-size: 2rem; animation-delay: 1s; }
+    .chem-icon:nth-child(5) { left: 85%; animation-duration: 16s; font-size: 2.5rem; animation-delay: 3s; }
+    .chem-icon:nth-child(6) { left: 90%; animation-duration: 11s; font-size: 1.8rem; animation-delay: 5s; }
+
+    @keyframes floatUp {
+        0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+        10% { opacity: 0.4; }
+        90% { opacity: 0.4; }
+        100% { transform: translateY(-1000px) rotate(360deg); opacity: 0; }
+    }
+
+    header {
+        text-align: center; margin-bottom: 25px; text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+    }
+    header h1 { font-size: 1.8rem; margin-bottom: 5px; color: #fff; }
+    header p { font-size: 1rem; color: #81d4fa; }
+
+    .container {
+        max-width: 700px; margin: 0 auto;
+        background: rgba(16, 32, 45, 0.75);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 30px; border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .section { margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); }
+    h2 { font-size: 1.3rem; color: #4fc3f7; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    p.desc { font-size: 0.95rem; color: #b0bec5; margin-bottom: 15px; line-height: 1.4; }
+
+    input {
+        width: 100%; padding: 12px; margin-bottom: 12px;
+        background: rgba(0, 0, 0, 0.4);
+        border: 1px solid #4fc3f7; border-radius: 6px;
+        color: #fff; font-size: 15px; font-family: inherit;
+    }
+    input:focus { outline: none; box-shadow: 0 0 8px rgba(79, 195, 247, 0.5); background: rgba(0,0,0,0.6); }
+    input::placeholder { color: #78909c; }
+
+    button {
+        width: 100%; padding: 12px; border: none; border-radius: 6px;
+        background: #0288d1; color: white; font-size: 15px; font-weight: 600;
+        cursor: pointer; transition: background 0.2s, transform 0.1s;
+        margin-top: 5px;
+        margin-bottom: 5px;
+    }
+    button:hover { background: #0277bd; transform: translateY(-1px); }
+
+    .result-box {
+        font-size: 0.95rem; color: #e0f2f1; padding: 12px;
+        background: rgba(0, 150, 136, 0.2); border-left: 4px solid #26a69a;
+        border-radius: 4px; margin-top: 12px; display: none; line-height: 1.5;
+    }
+
+    .quiz-box { text-align: left; }
+    .quiz-progress { font-size: 0.85rem; color: #81d4fa; margin-bottom: 8px; }
+    .quiz-box h2 { font-size: 1.15rem; margin-bottom: 15px; color: #fff; text-shadow: none; }
+    .quiz-box button {
+        margin: 5px 0; background: rgba(255, 255, 255, 0.05);
+        color: #e1f5fe; border: 1px solid rgba(255,255,255,0.1);
+        text-align: left; padding-left: 20px;
+    }
+    .quiz-box button:hover { background: rgba(255, 255, 255, 0.15); border-color:
+.15); border-color: #4f
+c3f7; }
+
+    .score-board {
+        font-size: 1.1rem; text-align: center;
+        background: rgba(0, 0, 0, 0.4); padding: 20px; border-radius: 8px;
+        border: 1px solid rgba(255,255,255,0.1); color: #fff;
+    }
+    .good { color: #69f0ae; font-weight: bold; }
+    .bad { color: #ff5252; font-weight: bold; }
+
+    /* Списки для роботи над помилками */
+    .review-list {
+        margin-top: 15px;
+        text-align: left;
+        font-size: 0.9rem;
+        background: rgba(0, 0, 0, 0.3);
+        padding: 15px;
+        border-radius: 6px;
+        border: 1px solid rgba(255,255,255,0.05);
+        max-height: 400px;
+        overflow-y: auto;
+    }
+    .review-item {
+        padding: 8px 0;
+        border-bottom: 1px dashed rgba(255,255,255,0.1);
+    }
+    .review-item.correct {
+        color: #69f0ae;
+    }
+    .review-item.incorrect {
+        color: #ff5252;
+    }
+</style>
+</head>
+<body>
+
+<div class="floating-bg">
+    <div class="chem-icon">🧪</div>
+    <div class="chem-icon">⚗️</div>
+    <div class="chem-icon">⚛️</div>
+    <div class="chem-icon">🔬</div>
+    <div class="chem-icon">🌡️</div>
+    <div class="chem-icon">🧬</div>
+</div>
+
+<header>
+    <h1>🧪 Хімія 9 клас — Тренажер</h1>
+    <p>Тести, реакції та формули</p>
+</header>
+
+<div class="container">
+    <div id="quiz" class="quiz-box"></div>
+    <div id="result" class="score-board" style="display: none;"></div>
+
+    <div class="section">
+        <h2>⚗️ Реактор</h2>
+        <p class="desc">Введи два реагенти через плюс. Наприклад: <strong>BaCl2 + H2SO4</strong> або <strong>CH4 + O2</strong></p>
+        <input id="react" placeholder="Приклад: HCl + NaOH">
+        <button onclick="solveReaction()">Розв'язати реакцію</button>
+        <div id="reactResult" class="result-box"></div>
+    </div>
+
+    <div class="section">
+        <h2>🔎 Пошук формули</h2>
+        <p class="desc">Введи назву речовини (наприклад: <em>етанол, глюкоза, мармур, аміак</em>).</p>
+        <input id="name" placeholder="Введи речовину...">
+        <button onclick="findFormula()">Знайти</button>
+        <div id="formulaResult" class="result-box"></div>
+    </div>
+</div>
+
+<script>
+// --- ТЕСТИ ---
+const questions = [
+    { q: "Яка формула води?", a: ["H2O", "CO2", "O2", "NH3"], c: 0 },
+    { q: "Який газ виділяється при взаємодії активного металу з кислотою?", a: ["Кисень", "Водень", "Вуглекислий газ", "Азот"], c: 1 },
+    { q: "Що утворюється при повному горінні метану (CH4)?", a: ["CO2 і H2O", "C і H2", "CO і H2O", "CH3OH"], c: 0 },
+    { q: "Яке середовище має нейтральний pH = 7?", a: ["Кислотне", "Лужне", "Нейтральне", "Окисне"], c: 2 },
+    { q: "Яка речовина є електролітом?", a: ["Цукор", "Глюкоза", "Кухонна сіль", "Спирт"], c: 2 },
+    { q: "Ознака реакції між BaCl2 та H2SO4:", a: ["Виділення газу", "Утворення білого осаду", "Зміна кольору", "Запаху"], c: 1 },
+    { q: "Який метал є рідким за кімнатної температури?", a: ["Залізо", "Мідь", "Ртуть", "Цинк"], c: 2 },
+    { q: "Формула етанолу (медичного спирту):", a: ["CH3OH", "C2H5OH", "C3H8", "CH3COOH"], c: 1 },
+    { q: "Формула кухонної солі:", a: ["HCl", "NaCl", "NaOH", "H2SO4"], c: 1 },
+    { q: "Формула оцтової (етанової) кислоти:", a: ["HCOOH", "CH3COOH", "C2H5OH", "C6H12O6"], c: 1 },
+    { q: "Якого кольору лакмус у кислому середовищі?", a: ["Синій", "Безбарвний", "Червоний", "Жовтий"], c: 2 },
+    { q: "Яка валентність Оксигену у більшості сполук?", a: ["I", "II", "III", "IV"], c: 1 },
+    { q: "До якого типу реакцій належить взаємодія між кислотою та основою?", a: ["Обміну (нейтралізації)", "Розкладу", "З'єднання", "Заміщення"], c: 0 },
+    { q: "Формула сульфатної кислоти:", a: ["HNO3", "H2SO4", "H2CO3", "HCl"], c: 1 },
+    { q: "Яка речовина утворюється при розкладі перекису водню?", a: ["Вода і кисень", "Водень", "Вуглекислий газ", "Сіль"], c: 0 }
+];
+
+let i = 0, correct = 0, wrong = 0;
+// Зберігаємо масив відповідей користувача для подальшого виведення
+let userAnswers = [];
+
+function show() {
+    if (i >= questions.length) {
+        document.getElementById('quiz').style.display = 'none';
+        let res = document.getElementById('resu
+lt');
+        res.style.display = 'block';
+        res.innerHTML = `
+            <strong>Тест завершено!</strong><br><br>
+            Правильних відповідей: <span class="good">${correct}</span><br>
+            Помилок: <span class="bad">${wrong}</span><br><br>
+            <button onclick="showReview()">🔍 Робота над помилками</button>
+        `;
+        return;
+    }
+
+    let q = questions[i];
+    let html = `
+        <div class="quiz-progress">Питання ${i + 1} з ${questions.length}</div>
+        <h2>${q.q}</h2>
+    `;
+    q.a.forEach((x, idx) => {
+        html += `<button onclick="ans(${idx})">${x}</button>`;
+    });
+    document.getElementById('quiz').innerHTML = html;
+}
+
+function ans(selectedIdx) {
+    let q = questions[i];
+    userAnswers.push({
+        q: q.q,
+        selected: q.a[selectedIdx],
+        correct: q.a[q.c],
+        isCorrect: selectedIdx === q.c
+    });
+
+    if (selectedIdx === q.c) {
+        correct++;
+    } else {
+        wrong++;
+    }
+    i++;
+    show();
+}
+
+show();
+
+function showReview() {
+    let res = document.getElementById('result');
+    let reviewHtml = "<div class='review-list'><h3>Всі запитання та відповіді:</h3><br>";
+
+    userAnswers.forEach((item, index) => {
+        if (item.isCorrect) {
+            reviewHtml += `<div class="review-item correct">
+                <strong>${index + 1}. ${item.q}</strong><br>
+                ✅ Ваша відповідь: <b>${item.selected}</b> (Правильно)
+            </div><br>`;
+        } else {
+            reviewHtml += `<div class="review-item incorrect">
+                <strong>${index + 1}. ${item.q}</strong><br>
+                ❌ Ваша відповідь: <b>${item.selected}</b><br>
+                🔑 Правильна відповідь: <b>${item.correct}</b>
+            </div><br>`;
+        }
+    });
+
+    reviewHtml += "</div>";
+    res.innerHTML += reviewHtml;
+}
+
+// --- БАЗА РЕАКЦІЙ ---
+const reactionsDict = {
+    "hcl+naoh": "NaCl + H₂O",
+    "h2so4+naoh": "Na₂SO₄ + 2H₂O",
+    "hno3+koh": "KNO₃ + H₂O",
+    "bacl2+h2so4": "BaSO₄↓ (білий осад) + 2HCl",
+    "cuso4+naoh": "Cu(OH)₂↓ (синій осад) + Na₂SO₄",
+    "agno3+nacl": "AgCl↓ (білий сирнистий осад) + NaNO₃",
+    "caco3+hcl": "CaCl₂ + CO₂↑ + H₂O",
+    "na2co3+hcl": "2NaCl + CO₂↑ + H₂O",
+    "fe+hcl": "FeCl₂ + H₂↑",
+    "h2so4+zn": "ZnSO₄ + H₂↑",
+    "cuso4+fe": "FeSO₄ + Cu↓",
+    "cao+h2o": "Ca(OH)₂",
+    "ca+h2o": "Ca(OH)₂ + H₂↑",
+    "h2o+na": "NaOH + H₂↑",
+    "c+o2": "CO₂",
+    "h2+o2": "H₂O",
+    "s+o2": "SO₂",
+    "ch4+o2": "CO₂ + 2H₂O",
+    "c2h4+o2": "2CO₂ + 2H₂O",
+    "c2h6+o2": "2CO₂ + 3H₂O",
+    "c2h5oh+o2": "2CO₂ + 3H₂O"
+};
+
+function normalizeReactants(input) {
+    let clean = input.toLowerCase().replace(/\s+/g, '');
+    if (clean.includes('+')) {
+        return clean.split('+').sort().join('+');
+    }
+    return clean;
+}
+
+function solveReaction() {
+    let raw = document.getElementById('react').value;
+    let resBox = document.getElementById('reactResult');
+
+    if (!raw.trim()) {
+        resBox.innerHTML = "Введи реагенти!";
+        resBox.style.display = 'block';
+        return;
+    }
+
+    let key = normalizeReactants(raw);
+    let result = reactionsDict[key];
+
+    if (result) {
+        resBox.innerHTML = `Результат: <strong>${result}</strong>`;
+    } else {
+        resBox.innerHTML = "Не знайшов такої реакції. Спробуй щось типове (напр. <em>Zn + H2SO4</em> або <em>CH4 + O2</em>)";
+    }
+    resBox.style.display = 'block';
+}
+
+// --- БАЗА ФОРМУЛ ---
+const formulasDict = {
+    "вода": "H₂O", "кисень": "O₂", "водень": "H₂", "хлор": "Cl₂", "азот": "N₂",
+    "вуглекислий газ": "CO₂", "чадний газ": "CO",
+    "кухонна сіль": "NaCl", "хлорид натрію": "NaCl",
+    "сульфатна кислота": "H₂SO₄", "сірчана кислота": "H₂SO₄",
+    "хлоридна кислота": "HCl", "соляна кислота": "HCl",
+    "нітратна кислота": "HNO₃", "азотна кислота": "HNO₃",
+    "ортофосфатна кислота": "H₃PO₄",
+    "аміак": "NH₃", "амоніак": "NH₃",
+    "крейда": "CaCO₃", "мармур": "CaCO₃", "вапняк": "CaCO₃",
+    "негашене вапно": "CaO", "гашене вапно": "Ca(OH)₂",
+    "мідний купорос": "CuSO₄ · 5H₂O",
+    "їдкий натр": "NaOH", "гідроксид натрію": "NaOH",
+    "харчова
+сода": "NaHCO₃", "кальцинована сода": "Na₂CO₃",
+    "пісок": "SiO₂", "кварц": "SiO₂",
+    "марганцівка": "KMnO₄",
+
+    "метан": "CH₄", "природний газ": "CH₄",
+    "етан": "C₂H₆", "пропан": "C₃H₈", "бутан": "C₄H₁₀",
+    "етен": "C₂H₄", "етилен": "C₂H₄",
+    "етин": "C₂H₂", "ацетилен": "C₂H₂",
+    "метанол": "CH₃OH", "деревний спирт": "CH₃OH",
+    "етанол": "C₂H₅OH", "спирт": "C₂H₅OH", "медичний спирт": "C₂H₅OH",
+    "гліцерол": "C₃H₅(OH)₃", "гліцерин": "C₃H₅(OH)₃",
+    "оцтова кислота": "CH₃COOH", "етанова кислота": "CH₃COOH", "оцет": "CH₃COOH",
+    "глюкоза": "C₆H₁₂O₆", "фруктоза": "C₆H₁₂O₆",
+    "сахароза": "C₁₂H₂2O₁₁", "цукор": "C₁₂H₂2O₁₁",
+    "крохмаль": "(C₆H₁₀O₅)n", "целюлоза": "(C₆H₁₀O₅)n",
+    "поліетилен": "(-CH₂-CH₂-)n",
+    "аміноетанова кислота": "NH₂-CH₂-COOH", "гліцин": "NH₂-CH₂-COOH"
+};
+
+function findFormula() {
+    let inputName = document.getElementById('name').value.toLowerCase().trim();
+    let resBox = document.getElementById('formulaResult');
+
+    if (!inputName) {
+        resBox.innerHTML = "Введи назву речовини!";
+        resBox.style.display = 'block';
+        return;
+    }
+
+    let foundKeys = [];
+    for (let key in formulasDict) {
+        if (key.includes(inputName) || inputName.includes(key)) {
+            let text = `<strong style="color:#4fc3f7; font-size:1.1rem;">${formulasDict[key]}</strong> — ${key}`;
+            if (!foundKeys.includes(text)) foundKeys.push(text);
+        }
+    }
+
+    if (foundKeys.length > 0) {
+        resBox.innerHTML = `Знайдено:<br><br>` + foundKeys.join('<br>');
+    } else {
+        resBox.innerHTML = "Речовину не знайдено. Спробуй написати інакше (напр. <em>метан, цукор, спирт</em>).";
+    }
+
+    resBox.style.display = 'block';
+}
+</script>
+</body>
+</html>
